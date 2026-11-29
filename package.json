@@ -1,0 +1,37 @@
+{
+	"name": "myvis",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"pregenres": "node --input-type=module -e \"import fs from 'node:fs'; if (!fs.existsSync('.env')) { console.error('Die Datei .env fehlt. Kopiere .env.example nach .env und trage deinen Last.fm-API-Key ein.'); process.exit(1); }\"",
+		"genres": "tsx --env-file=.env scripts/fetch-genres.ts",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-auto": "^8.0.1",
+		"@sveltejs/kit": "^3.2.0",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"@types/d3-dsv": "^3.0.7",
+		"@types/d3-scale": "^4.0.9",
+		"@types/node": "^26.6.11",
+		"svelte": "^5.57.3",
+		"svelte-check": "^4.7.8",
+		"tsx": "^4.23.15",
+		"typescript": "^6.0.3",
+		"vite": "^8.3.8"
+	},
+	"dependencies": {
+		"d3-dsv": "^3.0.2",
+		"d3-scale": "^4.0.3"
+	}
+}
