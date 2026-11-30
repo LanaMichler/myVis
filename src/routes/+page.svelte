@@ -1,16 +1,58 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import DetailPanel from '../lib/components/DetailPanel.svelte';
 	import RadialChart from '../lib/components/RadialChart.svelte';
 	import Timeline from '../lib/components/Timeline.svelte';
 	import { aggregateYear, getFirstMonthWithData } from '../lib/data/aggregate';
 	import { SWITCH_MONTH, YEAR } from '../lib/data/config';
 	import { loadData } from '../lib/data/loadData';
+	import { buildHeadphoneSummary } from '../lib/headphone/aggregateHeadphone';
+	import {
+		subscribePlayerLevels,
+		subscribePlayerStatus,
+		type PlayerStatus
+	} from '../lib/headphone/audio/clipPlayer';
+	import HeadphoneChart from '../lib/headphone/components/HeadphoneChart.svelte';
+	import PlayExampleButton from '../lib/headphone/components/PlayExampleButton.svelte';
+	import {
+		headphoneLoadDiagnostics,
+		loadHeadphoneData
+	} from '../lib/headphone/loadHeadphoneData';
+	import { WHO_CRITICAL_DB } from '../lib/headphone/who';
 	import type { GenreStat, MonthData } from '../lib/data/types';
 
 	const yearData = aggregateYear(loadData(), YEAR, SWITCH_MONTH);
+	const headphoneSummary = buildHeadphoneSummary(loadHeadphoneData());
 	let activeMonth = $state(getFirstMonthWithData(yearData.months));
 	let playing = $state(false);
+	let headphoneStatus = $state<PlayerStatus>('idle');
+	let headphoneLevels = $state<number[] | null>(null);
 	let selection = $state<{ month: MonthData; genre: GenreStat } | null>(null);
+
+	onMount(() => {
+		const unsubscribeStatus = subscribePlayerStatus((status) => {
+			headphoneStatus = status;
+			if (status !== 'playing') headphoneLevels = null;
+		});
+		const unsubscribeLevels = subscribePlayerLevels((levels) => {
+			headphoneLevels = levels;
+		});
+		const rowsByYear = Object.entries(headphoneLoadDiagnostics.rowsByYear)
+			.sort(([yearA], [yearB]) => Number(yearA) - Number(yearB))
+			.map(([year, count]) => `${year}: ${count}`)
+			.join(', ');
+		const skipped = Object.entries(headphoneLoadDiagnostics.skipped)
+			.map(([reason, count]) => `${reason}: ${count}`)
+			.join(', ');
+		const monthsWithData = headphoneSummary.months.filter((month) => month.avgDb !== null).length;
+		console.info(
+			`[Headphone data] rows by year: ${rowsByYear || 'none'} -> using ${headphoneSummary.year} (others ignored); rows skipped: ${skipped}; invalid/missing listening minutes defaulted to 1: ${headphoneLoadDiagnostics.defaultedMinutes}; months with data: ${monthsWithData}; overallAvgDb: ${headphoneSummary.overallAvgDb}`
+		);
+		return () => {
+			unsubscribeStatus();
+			unsubscribeLevels();
+		};
+	});
 
 	function handleGenreSelection(
 		value: { month: MonthData; genre: GenreStat } | null
@@ -153,6 +195,42 @@
 				onclose={closeDetails}
 			/>
 		</div>
+	</section>
+
+	<section class="health" id="health-aspect" aria-labelledby="health-title">
+		<div class="health-inner">
+			<div class="health-copy text-panel">
+				<h2 id="health-title">The Health Aspect</h2>
+				<p>
+					Listening to music through headphones for long periods can put your hearing at risk.
+					Keeping the volume below its maximum helps protect your ears.
+				</p>
+				<p>
+					When I looked at my Apple Health data, I was surprised by how often my listening volume
+					was too high. There wasn’t a single month in a healthy range. Seeing that pattern made me
+					think more carefully about how I listen to music.
+				</p>
+			</div>
+			<img
+				class="hearing-damage"
+				src="/images/hearingDamage.png"
+				alt="Distressed white ear crossed by a pale pink diagonal line"
+				width="455"
+				height="455"
+				loading="lazy"
+			/>
+		</div>
+	</section>
+
+	<section class="headphone-section">
+		<HeadphoneChart
+			months={headphoneSummary.months}
+			overallAvgDb={headphoneSummary.overallAvgDb}
+			criticalDb={WHO_CRITICAL_DB}
+			liveLevels={headphoneStatus === 'playing' ? headphoneLevels : null}
+			interactive={headphoneStatus !== 'playing'}
+		/>
+		<PlayExampleButton />
 	</section>
 </main>
 
@@ -321,7 +399,7 @@
 	.radial-section {
 		width: 100%;
 		margin: 0 auto;
-		padding: 0 0 64px;
+		padding: 0 0 112px;
 		overflow: visible;
 	}
 
@@ -335,6 +413,29 @@
 	.chart-column {
 		width: 100%;
 		min-width: 0;
+	}
+
+	.health {
+		padding: 24px 0 96px;
+	}
+
+	.health-inner {
+		display: grid;
+		width: min(1196px, calc(100% - 64px));
+		grid-template-columns: minmax(0, 695fr) minmax(0, 455fr);
+		align-items: center;
+		gap: 46px;
+		margin: 0 auto;
+	}
+
+	.hearing-damage {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.headphone-section {
+		padding-bottom: 120px;
 	}
 
 	.music-inner {
@@ -373,7 +474,8 @@
 
 	@media (max-width: 900px) {
 		.intro-inner,
-		.music-inner {
+		.music-inner,
+		.health-inner {
 			width: min(695px, calc(100% - 64px));
 			grid-template-columns: minmax(0, 1fr);
 			gap: 32px;
@@ -386,12 +488,14 @@
 		}
 
 		.witch-symbol,
-		.music-logos {
+		.music-logos,
+		.hearing-damage {
 			width: min(100%, 455px);
 			justify-self: center;
 		}
 
-		.music-logos {
+		.music-logos,
+		.hearing-damage {
 			grid-row: 2;
 		}
 	}
@@ -461,12 +565,30 @@
 			width: calc(100% - 40px);
 		}
 
-		.radial-section {
-			width: 100%;
+		.health {
 			padding: 0 0 64px;
 		}
 
-		.music-logos {
+		.health-inner {
+			width: calc(100% - 40px);
+			gap: 28px;
+		}
+
+		.radial-section {
+			width: 100%;
+			padding: 0 0 80px;
+		}
+
+		.health {
+			padding-top: 16px;
+		}
+
+		.headphone-section {
+			padding-bottom: 80px;
+		}
+
+		.music-logos,
+		.hearing-damage {
 			width: min(100%, 360px);
 		}
 	}

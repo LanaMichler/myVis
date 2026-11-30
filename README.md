@@ -25,6 +25,16 @@ Das Skript fragt vor dem Lauf testweise Metallica ab und speichert den fortsetzb
 `src/lib/data/artist-genres.json`. Zum begrenzten Testlauf kannst du
 `npm run genres -- --limit 10` verwenden.
 
+## Headphone chart
+
+Place the Apple Health export at `src/lib/data/headphone/headphone_data.csv` and the example audio
+at `src/lib/data/example-song.mp3`. The chart uses `HEADPHONE_YEAR` (currently `2026`) and ignores
+rows from other years. Its main settings are `AVERAGING_METHOD` (`energy` or `arithmetic`),
+`WHO_CRITICAL_DB`, `CLIP_SECONDS`, `TARGET_RMS`, and `LOCALE` (`en-GB`).
+
+The example's playback loudness is only normalized digitally; the page cannot determine real sound
+pressure level. What you hear depends on your device and operating-system volume.
+
 ## Entwicklung
 
 ```sh
