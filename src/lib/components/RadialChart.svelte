@@ -101,7 +101,6 @@
 	};
 
 	let { data, genreOrder, maxGenreMs, activeMonth, playing, onselect, ontoggleplay }: Props = $props();
-	let hoveredGenre = $state<string | null>(null);
 	let focusedGenre = $state<string | null>(null);
 	let selectedGenre = $state<string | null>(null);
 	let displayLengths = $state<Record<string, number>>({});
@@ -251,7 +250,7 @@
 	}
 
 	function isHighlighted(genre: string): boolean {
-		return hoveredGenre === genre || focusedGenre === genre || selectedGenre === genre;
+		return focusedGenre === genre || selectedGenre === genre;
 	}
 
 	function isDimmed(genre: string): boolean {
@@ -379,10 +378,6 @@
 				aria-pressed={stat ? selectedGenre === genre : undefined}
 				aria-hidden={stat ? undefined : 'true'}
 				aria-describedby={highlighted && selectedGenre === null ? `genre-label-${index}` : undefined}
-				onpointerenter={() => {
-					if (stat) hoveredGenre = genre;
-				}}
-				onpointerleave={() => (hoveredGenre = null)}
 				onfocus={() => {
 					if (stat) focusedGenre = genre;
 				}}

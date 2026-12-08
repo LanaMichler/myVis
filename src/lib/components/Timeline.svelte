@@ -54,10 +54,6 @@
 		if (input instanceof HTMLInputElement) setMonth(Number(input.value));
 	}
 
-	function sourceForMonth(month: number): 'spotify' | 'apple' {
-		return month < switchMonth ? 'spotify' : 'apple';
-	}
-
 	$effect(() => {
 		if (!playing) {
 			if (interval) clearInterval(interval);
@@ -120,19 +116,6 @@
 	<div class="timeline-month-labels" aria-hidden="true">
 		{#each months as month}
 			<span class:current={month.month === activeMonth}>{month.label.slice(0, 3)}</span>
-		{/each}
-	</div>
-	<div class="month-source-markers" aria-label="Music source for each month">
-		{#each months as month}
-			<div class="month-source">
-				<img
-					src={sourceForMonth(month.month) === 'spotify'
-						? '/images/spotify-logo.png'
-						: '/images/apple-logo.png'}
-					alt={sourceForMonth(month.month) === 'spotify' ? 'Spotify' : 'Apple Music'}
-					title={`${month.label}: ${sourceForMonth(month.month) === 'spotify' ? 'Spotify' : 'Apple Music'}`}
-				/>
-			</div>
 		{/each}
 	</div>
 	<div class="active-source">
@@ -314,7 +297,6 @@
 		outline-offset: 3px;
 	}
 
-	.month-source-markers,
 	.timeline-month-labels {
 		display: grid;
 		grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -324,22 +306,6 @@
 
 	.timeline-month-labels {
 		margin-top: -1px;
-	}
-
-	.month-source-markers {
-		margin-top: 3px;
-	}
-
-	.month-source {
-		display: grid;
-		min-width: 0;
-		place-items: center;
-	}
-
-	.month-source img {
-		width: 24px;
-		height: 24px;
-		object-fit: contain;
 	}
 
 	.timeline-month-labels {
@@ -394,7 +360,9 @@
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: center;
+		align-content: flex-start;
 		gap: 10px 22px;
+		min-height: 68px;
 		margin: 10px auto 0;
 		color: #f3ecec;
 		font-size: 15px;
@@ -417,6 +385,12 @@
 		border-radius: 4px;
 		background: var(--family-color);
 		box-shadow: 0 0 5px color-mix(in srgb, var(--family-color) 45%, transparent);
+	}
+
+	@media (max-width: 1100px) {
+		.genre-legend {
+			min-height: 140px;
+		}
 	}
 
 	@media (max-width: 500px) {
@@ -447,15 +421,9 @@
 			height: 54px;
 		}
 
-		.month-source-markers,
 		.timeline-month-labels {
 			margin-right: var(--timeline-marker-inset);
 			margin-left: var(--timeline-marker-inset);
-		}
-
-		.month-source img {
-			width: 22px;
-			height: 22px;
 		}
 
 		.timeline-month-labels {
@@ -464,6 +432,7 @@
 		}
 
 		.genre-legend {
+			min-height: 244px;
 			gap: 8px 14px;
 			padding: 10px 12px;
 			font-size: 13px;

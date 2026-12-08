@@ -45,7 +45,7 @@ function normalizeArtistName(value: string): string {
 }
 
 function genreFor(source: Source, artist: string, rawGenre: string): string {
-	if (source === 'apple') return classifyGenre(rawGenre).name;
+	if (source === 'apple' && rawGenre) return classifyGenre(rawGenre).name;
 	const tags = artistGenres[artist] ?? normalizedArtistGenres.get(normalizeArtistName(artist)) ?? [];
 	return classifyGenre(tags).name;
 }
@@ -64,10 +64,10 @@ function readFile(path: string, contents: string): Play[] {
 	}
 
 	const fields: DataField[] = ['timestamp', 'track', 'artist', 'msPlayed'];
-	if (source === 'apple') fields.push('genre');
 	const columns = Object.fromEntries(
 		fields.map((field) => [field, findColumn(parsed.columns, field, source)])
 	) as Partial<Record<DataField, string>>;
+	columns.genre = findColumn(parsed.columns, 'genre', source);
 	const missing = fields.filter((field) => !columns[field]);
 
 	if (missing.length > 0) {

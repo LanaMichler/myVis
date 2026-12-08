@@ -34,18 +34,22 @@
 				<dd>{formatDuration(selection.genre.totalMs)}</dd>
 			</div>
 			<div>
-				<dt>Band</dt>
+				<dt>Most-listened-to band</dt>
 				<dd>{selection.genre.topTrack.artist || 'No track data'}</dd>
 			</div>
 			<div>
-				<dt>Played</dt>
+				<dt>Most-listened-to song</dt>
+				<dd>{selection.genre.topTrack.plays > 0 ? selection.genre.topTrack.title : 'No track data'}</dd>
+			</div>
+			<div>
+				<dt>Play count</dt>
 				<dd>
 					{selection.genre.topTrack.plays}
 					{selection.genre.topTrack.plays === 1 ? 'time' : 'times'}
 				</dd>
 			</div>
 			<div>
-				<dt>Streamed hours in total</dt>
+				<dt>Total listening time</dt>
 				<dd>{formatDuration(selection.genre.topTrack.ms)}</dd>
 			</div>
 		</dl>

@@ -4,11 +4,12 @@
 	import { createClipPlayer, type PlayerStatus } from '../audio/clipPlayer';
 
 	const strings = {
-		play: 'Press here to get an example',
-		stop: 'Stop example',
+		play: 'Play a short example',
+		stop: 'Stop playback',
 		loading: 'Loading audio…',
 		error: 'Could not load audio. Try again.',
-		warning: '(Warning: loud sounds)',
+		guidance: 'For an immersive experience, use headphones at a comfortable listening level.',
+		safetyNote: 'Listen briefly; prolonged exposure can damage your hearing.',
 		playingAnnouncement: 'Audio example playing.',
 		stoppedAnnouncement: 'Audio example stopped.',
 		loadingAnnouncement: 'Loading audio example.',
@@ -62,7 +63,8 @@
 		<span class="button-copy">{status === 'error' ? strings.error : strings.play}</span>
 			{/if}
 			{#if status === 'idle' || status === 'playing'}
-		<span class="warning-copy">{strings.warning}</span>
+		<span class="warning-copy">{strings.guidance}</span>
+		<span class="safety-note">{strings.safetyNote}</span>
 			{/if}
 	</button>
 	<span class="visually-hidden" role="status" aria-live="polite">
@@ -109,12 +111,20 @@
 		text-align: left;
 	}
 
-	.warning-copy {
+	.warning-copy,
+	.safety-note {
 		flex-basis: 100%;
 		margin-left: 32px;
 		color: #ffafa3;
-		font-size: 20px;
 		line-height: 1;
+	}
+
+	.warning-copy {
+		font-size: 20px;
+	}
+
+	.safety-note {
+		font-size: 16px;
 	}
 
 	.status-icon {

@@ -15,10 +15,15 @@ export const COLUMN_CANDIDATES: Record<Source, Record<DataField, readonly string
 		msPlayed: ['ms_played', 'msPlayed']
 	},
 	apple: {
-		timestamp: ['Event Start Timestamp'],
-		track: ['Song Name'],
-		artist: ['Artist Name', 'Container Artist Name'],
+		timestamp: ['Event Start Timestamp', 'ts', 'endTime'],
+		track: ['Song Name', 'master_metadata_track_name', 'trackName'],
+		artist: [
+			'Artist Name',
+			'Container Artist Name',
+			'master_metadata_album_artist_name',
+			'artistName'
+		],
 		genre: ['Genre'],
-		msPlayed: ['Play Duration Milliseconds']
+		msPlayed: ['Play Duration Milliseconds', 'ms_played', 'msPlayed']
 	}
 };

@@ -18,7 +18,6 @@
 		headphoneLoadDiagnostics,
 		loadHeadphoneData
 	} from '../lib/headphone/loadHeadphoneData';
-	import { WHO_CRITICAL_DB } from '../lib/headphone/who';
 	import type { GenreStat, MonthData } from '../lib/data/types';
 
 	const yearData = aggregateYear(loadData(), YEAR, SWITCH_MONTH);
@@ -92,7 +91,7 @@
 />
 
 <svelte:head>
-	<title>Louder then it should be</title>
+	<title>Louder than life</title>
 	<meta
 		name="description"
 		content="A year of music listening and its impact on hearing health."
@@ -104,13 +103,13 @@
 		<a
 			class="home-link"
 			href="#top"
-			aria-label="Louder then it should be — back to top"
+			aria-label="Louder than life — back to top"
 			onclick={(event) => {
 				event.preventDefault();
 				window.scrollTo({ top: 0, behavior: 'smooth' });
 			}}
 		>
-			<h1>Louder then it should be</h1>
+			<h1>Louder than life</h1>
 		</a>
 
 		<nav aria-label="Page sections">
@@ -127,15 +126,14 @@
 			<div class="intro-copy text-panel">
 				<h2 id="intro-title">Music is everything</h2>
 				<p>
-					I listen to a lot of music in my free time. Almost every free minute I have and where
-					I’m not forced to listen to someone talk is filled with me listening to music, and so
-					it was clear to me that I want to visualize the music I listened to over the course of
-					the year 2026.
+					I listen to a lot of music in my free time. I spend almost every free minute listening
+					to music, except when I have to listen to someone talk. It was clear to me that I wanted
+					to visualise the music I listened to throughout 2026.
 				</p>
 				<p>
-					But of course, if you listen to music over headphones, you normally listen to it at
-					volume settings that are unhealthy for your ears. So I paired Music with my Apple
-					Health data to see how often my volume meters were above the recommended setting.
+					Of course, listening to music through headphones can expose your ears to unhealthy
+					volume levels. So I paired my music data with my Apple Health data to see how often my
+					listening levels exceeded the recommended limit.
 				</p>
 			</div>
 
@@ -159,9 +157,9 @@
 			<div class="music-copy text-panel">
 				<h2 id="music-title">The Music</h2>
 				<p>
-					I listened to my favorite music using Spotify for most of the year. In the middle of
-					2026, I canceled my Spotify subscription and switched to free alternatives for a few
-					weeks before settling on Apple Music, where I could listen to all my favorite tracks.
+					I listened to my favourite music on Spotify for most of the year. In the middle of
+					2026, I cancelled my Spotify subscription and switched to free alternatives for a few
+					weeks before settling on Apple Music, where I could listen to all my favourite tracks.
 				</p>
 				<p>
 					Sadly, I couldn’t recover all my data, especially from the free music apps I used, but
@@ -195,6 +193,13 @@
 				onclose={closeDetails}
 			/>
 		</div>
+		<div class="radial-context text-panel">
+			<p>
+				The timeline clearly shows how Spotify's business model led me away from the service
+				after my subscription ended. My listening gradually decreased until I started using Apple
+				Music in October.
+			</p>
+		</div>
 	</section>
 
 	<section class="health" id="health-aspect" aria-labelledby="health-title">
@@ -203,7 +208,7 @@
 				<h2 id="health-title">The Health Aspect</h2>
 				<p>
 					Listening to music through headphones for long periods can put your hearing at risk.
-					Keeping the volume below its maximum helps protect your ears.
+					Keeping the volume at a safe level helps protect your ears.
 				</p>
 				<p>
 					When I looked at my Apple Health data, I was surprised by how often my listening volume
@@ -226,11 +231,20 @@
 		<HeadphoneChart
 			months={headphoneSummary.months}
 			overallAvgDb={headphoneSummary.overallAvgDb}
-			criticalDb={WHO_CRITICAL_DB}
 			liveLevels={headphoneStatus === 'playing' ? headphoneLevels : null}
 			interactive={headphoneStatus !== 'playing'}
 		/>
 		<PlayExampleButton />
+		<div class="headphone-context text-panel">
+			<p>
+				Since realising how loudly and for how long I listened to music, I've been trying to keep
+				my volume at a moderate level. I've also enabled the “Loud Sounds” feature on my
+				headphones to reduce exposure to loud sounds.
+			</p>
+			<p class="hearing-reminder">
+				Protect your hearing: listen at a healthy volume.
+			</p>
+		</div>
 	</section>
 </main>
 
@@ -438,6 +452,16 @@
 		padding-bottom: 120px;
 	}
 
+	.headphone-context {
+		width: min(695px, calc(100% - 64px));
+		margin: 48px auto 0;
+	}
+
+	.radial-context {
+		width: min(695px, calc(100% - 64px));
+		margin: 32px auto 0;
+	}
+
 	.music-inner {
 		display: grid;
 		width: min(1196px, calc(100% - 64px));
@@ -585,6 +609,16 @@
 
 		.headphone-section {
 			padding-bottom: 80px;
+		}
+
+		.headphone-context {
+			width: calc(100% - 40px);
+			margin-top: 32px;
+		}
+
+		.radial-context {
+			width: calc(100% - 40px);
+			margin-top: 24px;
 		}
 
 		.music-logos,

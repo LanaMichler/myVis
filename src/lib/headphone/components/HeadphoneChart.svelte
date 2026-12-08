@@ -8,8 +8,6 @@
 		noData: 'No headphone data for 2026 found.',
 		axisUnit: 'dB(A)',
 		myAverage: 'MY AVERAGE',
-		criticalThreshold: 'CRITICAL THRESHOLD',
-		who: 'WHO',
 		noMonthData: 'no headphone data',
 		maxLevel: 'Max level',
 		longestSession: 'Longest session',
@@ -20,7 +18,6 @@
 	type Props = {
 		months: HeadphoneMonth[];
 		overallAvgDb: number | null;
-		criticalDb: number;
 		liveLevels?: number[] | null;
 		interactive?: boolean;
 	};
@@ -28,7 +25,6 @@
 	let {
 		months,
 		overallAvgDb,
-		criticalDb,
 		liveLevels = null,
 		interactive = true
 	}: Props = $props();
@@ -45,11 +41,12 @@
 	const VIEWBOX_LEFT = 0;
 	const VIEWBOX_TOP = PLOT_TOP - 48;
 	const VIEWBOX_RIGHT = LINE_END + 26 + 390 + 12;
-	const VIEWBOX_BOTTOM = BASELINE + 32;
+	const VIEWBOX_BOTTOM = BASELINE + 76;
 	const numberFormat = new Intl.NumberFormat(LOCALE, {
 		minimumFractionDigits: 1,
 		maximumFractionDigits: 1
 	});
+	const monthFormat = new Intl.DateTimeFormat(LOCALE, { month: 'short' });
 
 	let monthlyValues = $derived(
 		months
@@ -61,10 +58,10 @@
 	);
 	let hasData = $derived(overallAvgDb !== null && monthlyValues.length > 0);
 	let minimumReference = $derived(
-		Math.min(...monthlyValues, criticalDb, ...(overallAvgDb === null ? [] : [overallAvgDb]))
+		Math.min(...monthlyValues, ...(overallAvgDb === null ? [] : [overallAvgDb]))
 	);
 	let maximumReference = $derived(
-		Math.max(...monthlyValues, criticalDb, ...(overallAvgDb === null ? [] : [overallAvgDb]))
+		Math.max(...monthlyValues, ...(overallAvgDb === null ? [] : [overallAvgDb]))
 	);
 	let domainLower = $derived(Math.floor((minimumReference - 5) / 5) * 5);
 	let domainUpper = $derived(Math.ceil((maximumReference + 3) / 5) * 5);
@@ -88,20 +85,8 @@
 		return values;
 	});
 	let averageY = $derived(overallAvgDb === null ? BASELINE : dbScale(overallAvgDb));
-	let criticalY = $derived(dbScale(criticalDb));
-	let referencesOverlap = $derived(Math.abs(averageY - criticalY) < 30);
-	let averageLabelY = $derived(
-		averageY + (referencesOverlap ? (averageY <= criticalY ? -18 : 18) : 7)
-	);
-	let criticalLabelY = $derived(
-		criticalY + (referencesOverlap ? (criticalY < averageY ? -18 : 18) : 7)
-	);
-	let mobileAverageLabelY = $derived(
-		averageY - (referencesOverlap && averageY <= criticalY ? 36 : 14)
-	);
-	let mobileCriticalLabelY = $derived(
-		criticalY - (referencesOverlap && criticalY < averageY ? 36 : 14)
-	);
+	let averageLabelY = $derived(averageY + 7);
+	let mobileAverageLabelY = $derived(averageY - 14);
 	let axisTicks = $derived(ticks.map((value) => ({ value, y: dbScale(value) })));
 	let formattedOverallAverage = $derived(
 		overallAvgDb === null ? '' : formatDb(overallAvgDb)
@@ -225,6 +210,11 @@
 			: `${month.label}: average ${formatDb(month.avgDb)} dB(A)`;
 	}
 
+	function shortMonthLabel(month: HeadphoneMonth): string {
+		const abbreviated = monthFormat.format(new Date(2026, month.month, 1));
+		return abbreviated === 'May' ? abbreviated : `${abbreviated.replace(/\.$/, '')}.`;
+	}
+
 	function formatSession(month: HeadphoneMonth): string {
 		if (month.longestSessionMin === null || month.longestSessionDate === null) {
 			return strings.noSessionData;
@@ -236,14 +226,18 @@
 		if (!interactive || !chartElement) return;
 		const chartBounds = chartElement.getBoundingClientRect();
 		const targetBounds = target.getBoundingClientRect();
-		const tooltipWidth = Math.min(220, chartBounds.width - 16);
+		const tooltipWidth = Math.min(300, chartBounds.width - 16);
+		const tooltipHeight = 120;
 		const left = Math.max(
 			8,
 			Math.min(targetBounds.left - chartBounds.left, chartBounds.width - tooltipWidth - 8)
 		);
 		const top = Math.max(
 			8,
-			Math.min(targetBounds.top - chartBounds.top - 94, chartBounds.height - 98)
+			Math.min(
+				targetBounds.top - chartBounds.top - tooltipHeight,
+				chartBounds.height - tooltipHeight - 8
+			)
 		);
 		activeTooltip = { month, left, top };
 	}
@@ -347,6 +341,9 @@
 
 			{#each months as month, index (month.month)}
 				{@const x = BAR_START + index * BAR_SLOT + (BAR_SLOT - BAR_WIDTH) / 2}
+				<text class="month-label" x={x + BAR_WIDTH / 2} y={BASELINE + 48} text-anchor="middle">
+					{shortMonthLabel(month)}
+				</text>
 				{#if month.avgDb === null}
 					<rect
 						class="empty-bar-stub"
@@ -398,23 +395,10 @@
 					x2={LINE_END}
 					y1={averageY}
 					y2={averageY}
-					filter="url(#hp-rough-edge)"
-					vector-effect="non-scaling-stroke"
-				/>
-				<line
-					class="critical-line"
-					x1={LINE_START}
-					x2={LINE_END}
-					y1={criticalY}
-					y2={criticalY}
-					filter="url(#hp-rough-edge)"
 					vector-effect="non-scaling-stroke"
 				/>
 				<text class="reference-label average-label" x={LINE_END + 26} y={averageLabelY}>
 					{strings.myAverage} · {formattedOverallAverage} dB
-				</text>
-				<text class="reference-label critical-label" x={LINE_END + 26} y={criticalLabelY}>
-					{strings.criticalThreshold} · {criticalDb} dB ({strings.who})
 				</text>
 				<text
 					class="reference-label mobile-reference-label average-label"
@@ -424,19 +408,11 @@
 				>
 					{strings.myAverage} · {formattedOverallAverage} dB
 				</text>
-				<text
-					class="reference-label mobile-reference-label critical-label"
-					x={VIEWBOX_RIGHT - 24}
-					y={mobileCriticalLabelY}
-					text-anchor="end"
-				>
-					{strings.criticalThreshold} · {criticalDb} dB ({strings.who})
-				</text>
 			</g>
 		</svg>
 		{#if activeTooltip && interactive}
 			<div
-				class="chart-tooltip"
+				class="chart-tooltip text-panel"
 				id="hp-chart-tooltip"
 				role="tooltip"
 				style:left="{activeTooltip.left}px"
@@ -496,6 +472,16 @@
 		pointer-events: none;
 	}
 
+	.headphone-svg.is-live .axis-unit,
+	.headphone-svg.is-live .db-axis,
+	.headphone-svg.is-live .axis-tick,
+	.headphone-svg.is-live .axis-label,
+	.headphone-svg.is-live .baseline,
+	.headphone-svg.is-live .month-label,
+	.headphone-svg.is-live .reference-markers {
+		visibility: hidden;
+	}
+
 	.headphone-svg.interactive .month-bar:focus {
 		fill: #ffafa3;
 		outline: none;
@@ -514,15 +500,15 @@
 		position: absolute;
 		z-index: 2;
 		display: grid;
-		width: min(220px, calc(100% - 16px));
-		gap: 2px;
-		padding: 8px 10px;
-		background: rgb(32 32 32 / 96%);
+		width: min(300px, calc(100% - 16px));
+		gap: 6px;
+		padding: 18px 20px;
+		background: #202020;
 		color: #fff;
 		font-family: 'Khand', sans-serif;
-		font-size: 14px;
+		font-size: 18px;
 		font-weight: 600;
-		line-height: 1.2;
+		line-height: 1.3;
 		pointer-events: none;
 	}
 
@@ -544,17 +530,12 @@
 	.average-line {
 		stroke: #ffafa3;
 		stroke-width: 5;
-		stroke-linecap: round;
-	}
-
-	.critical-line {
-		stroke: #ff0004;
-		stroke-width: 7;
-		stroke-linecap: round;
+		stroke-opacity: 1;
 	}
 
 	.axis-unit,
 	.axis-label,
+	.month-label,
 	.reference-label {
 		font-family: 'JURASSIC', sans-serif;
 		font-weight: 600;
@@ -570,6 +551,11 @@
 		font-size: 24px;
 	}
 
+	.month-label {
+		fill: #fff;
+		font-size: 24px;
+	}
+
 	.reference-label {
 		font-size: 24px;
 		font-weight: 700;
@@ -577,10 +563,6 @@
 
 	.average-label {
 		fill: #ffafa3;
-	}
-
-	.critical-label {
-		fill: #ff2100;
 	}
 
 	.mobile-reference-label {
@@ -601,6 +583,10 @@
 	}
 
 	@media (max-width: 700px) {
+		.chart-tooltip {
+			font-size: 16px;
+		}
+
 		.headphones-icon {
 			width: 120px;
 			height: 120px;
@@ -609,6 +595,7 @@
 
 		.axis-unit,
 		.axis-label,
+		.month-label,
 		.reference-label {
 			font-size: 70px;
 		}
