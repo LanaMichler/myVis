@@ -389,7 +389,7 @@
 
 	@media (max-width: 1100px) {
 		.genre-legend {
-			min-height: 140px;
+			min-height: 112px;
 		}
 	}
 
@@ -432,7 +432,7 @@
 		}
 
 		.genre-legend {
-			min-height: 244px;
+			min-height: 132px;
 			gap: 8px 14px;
 			padding: 10px 12px;
 			font-size: 13px;

@@ -22,7 +22,12 @@
 
 	const yearData = aggregateYear(loadData(), YEAR, SWITCH_MONTH);
 	const headphoneSummary = buildHeadphoneSummary(loadHeadphoneData());
+	const mobileWelcomeStrings = {
+		message: 'This website is best experienced on Desktop devices.',
+		continue: 'continue anyway'
+	} as const;
 	let activeMonth = $state(getFirstMonthWithData(yearData.months));
+	let mobileWelcomeDismissed = $state(false);
 	let playing = $state(false);
 	let headphoneStatus = $state<PlayerStatus>('idle');
 	let headphoneLevels = $state<number[] | null>(null);
@@ -98,6 +103,7 @@
 	/>
 </svelte:head>
 
+<div class="site-content" class:welcome-active={!mobileWelcomeDismissed}>
 <header class="site-header" id="top">
 	<div class="header-inner">
 		<a
@@ -158,12 +164,14 @@
 				<h2 id="music-title">The Music</h2>
 				<p>
 					I listened to my favourite music on Spotify for most of the year. In the middle of
-					2026, I cancelled my Spotify subscription and switched to free alternatives for a few
-					weeks before settling on Apple Music, where I could listen to all my favourite tracks.
+					2026, I cancelled my Spotify subscription and switched from free alternative to free alternative
+					for a few Months before settling on Apple Music where i got three months for free. With subscribing to
+					Apple Music i could listen to all my favorite music again
 				</p>
 				<p>
-					Sadly, I couldn’t recover all my data, especially from the free music apps I used, but
-					I got all the data from Spotify and Apple Music.
+					I sadly could not recover all my data, especially from the free music apps I used, but
+					I got all the data from Spotify and Apple Music making this visualisation still valuable because the
+					core message still stands. I switched from Spotify and listened to less music in the months that followed.
 				</p>
 			</div>
 		</div>
@@ -195,9 +203,9 @@
 		</div>
 		<div class="radial-context text-panel">
 			<p>
-				The timeline clearly shows how Spotify's business model led me away from the service
-				after my subscription ended. My listening gradually decreased until I started using Apple
-				Music in October.
+				Looking at the chart, you can see how the bars shrink right after the switch from Spotify before growing back
+				again in October. It’s also funny to see how metal dominates the overall Streaming timeline, Still
+				genres like Hip-Hop and Pop get their fair share of screen time and stick around as a steady contrast throughout the year.
 			</p>
 		</div>
 	</section>
@@ -207,14 +215,14 @@
 			<div class="health-copy text-panel">
 				<h2 id="health-title">The Health Aspect</h2>
 				<p>
-					Listening to music through headphones for long periods can put your hearing at risk.
-					Keeping the volume at a safe level helps protect your ears.
-				</p>
+                		To see how loud my listening habits actually were, I exported my Apple Health data.
+                		Unlike my streaming history, iOS tracks headphone volume in dB(A) automatically in the
+                		background, giving me a complete picture across the year regardless of which music app I used.
+                	</p>
 				<p>
-					When I looked at my Apple Health data, I was surprised by how often my listening volume
-					was too high. There wasn’t a single month in a healthy range. Seeing that pattern made me
-					think more carefully about how I listen to music.
-				</p>
+                		Looking at the numbers, I was genuinely surprised by how consistently high my volume was—not
+                		a single month stayed in a healthy range.
+                	</p>
 			</div>
 			<img
 				class="hearing-damage"
@@ -236,19 +244,87 @@
 		/>
 		<PlayExampleButton />
 		<div class="headphone-context text-panel">
+		    <p>
+            		Connecting this back to the
+            		first chart is what surprised me most: even in the summer when I listened to way less music, because me leaving Spotify
+            		my volume stayed above my yearly average, peaking in October right when I got Apple Music
+            		before finally dropping in November.
+            </p>
 			<p>
-				Since realising how loudly and for how long I listened to music, I've been trying to keep
-				my volume at a moderate level. I've also enabled the “Loud Sounds” feature on my
-				headphones to reduce exposure to loud sounds.
-			</p>
+            		Since realising how loudly and for how long I listened to music, I've been trying to keep
+            		my volume at a moderate level. I also enabled the “Loud Sounds” feature on my headphones
+            		to reduce exposure to high volume, and when being in my apartment I use a speaker instead,
+            		reducing the time my ears are exposed to loud music drastically. I even plan to buy
+            		headphones with noise cancelling so I can listen to music on lower volume levels without
+            		hearing what's going on around me.
+            	</p>
 			<p class="hearing-reminder">
-				Protect your hearing: listen at a healthy volume.
+				:3
 			</p>
 		</div>
 	</section>
 </main>
+</div>
+
+<div
+	class="mobile-welcome"
+	class:visible={!mobileWelcomeDismissed}
+	role="dialog"
+	aria-modal="true"
+	aria-label="Desktop experience recommendation"
+>
+	<div class="mobile-welcome-content">
+		<p>{mobileWelcomeStrings.message}</p>
+		<button type="button" onclick={() => (mobileWelcomeDismissed = true)}>
+			{mobileWelcomeStrings.continue}
+		</button>
+	</div>
+</div>
 
 <style>
+	.site-content {
+		display: contents;
+	}
+
+	.mobile-welcome {
+		display: none;
+	}
+
+	.mobile-welcome-content {
+		display: grid;
+		justify-items: center;
+		gap: 24px;
+		width: min(100%, 520px);
+		padding: 32px;
+		text-align: center;
+	}
+
+	.mobile-welcome-content p {
+		margin: 0;
+		font-family: 'Kavivanar', cursive;
+		font-size: clamp(24px, 6vw, 36px);
+		line-height: 1.25;
+	}
+
+	.mobile-welcome-content button {
+		padding: 10px 24px;
+		border: 1px solid rgb(255 255 255 / 75%);
+		background: rgb(32 32 32 / 80%);
+		color: #fff;
+		font: 600 20px 'Khand', sans-serif;
+		text-transform: lowercase;
+		cursor: pointer;
+	}
+
+	.mobile-welcome-content button:focus-visible {
+		outline: 3px solid #ffafa3;
+		outline-offset: 4px;
+	}
+
+	.mobile-welcome-content button:hover {
+		color: #ffafa3;
+	}
+
 	.site-header {
 		position: sticky;
 		top: 0;
@@ -454,12 +530,12 @@
 
 	.headphone-context {
 		width: min(695px, calc(100% - 64px));
-		margin: 48px auto 0;
+		margin: 24px auto 0;
 	}
 
 	.radial-context {
 		width: min(695px, calc(100% - 64px));
-		margin: 32px auto 0;
+		margin: 12px auto 0;
 	}
 
 	.music-inner {
@@ -525,6 +601,21 @@
 	}
 
 	@media (max-width: 720px) {
+		.site-content.welcome-active {
+			display: none;
+		}
+
+		.mobile-welcome.visible {
+			position: fixed;
+			z-index: 1000;
+			inset: 0;
+			display: grid;
+			place-items: center;
+			overflow-y: auto;
+			background: transparent;
+			color: #fff;
+		}
+
 		.site-header {
 			height: auto;
 			min-height: 111px;
@@ -618,7 +709,7 @@
 
 		.radial-context {
 			width: calc(100% - 40px);
-			margin-top: 24px;
+			margin-top: 8px;
 		}
 
 		.music-logos,
