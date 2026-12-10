@@ -100,7 +100,7 @@
 />
 
 <svelte:head>
-	<title>Louder then it should be</title>
+	<title>Louder than it should be</title>
 	<meta
 		name="description"
 		content="A year of music listening and its impact on hearing health."
@@ -113,13 +113,13 @@
 		<a
 			class="home-link"
 			href="#top"
-			aria-label="Louder then it should be — back to top"
+			aria-label="Louder than it should be — back to top"
 			onclick={(event) => {
 				event.preventDefault();
 				window.scrollTo({ top: 0, behavior: 'smooth' });
 			}}
 		>
-			<h1>Louder then it should be</h1>
+			<h1>Louder than it should be</h1>
 		</a>
 
 		<nav aria-label="Page sections">
