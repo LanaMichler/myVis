@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { asset } from '$app/paths';
 	import { onDestroy } from 'svelte';
 	import { GENRE_FAMILY_COLORS } from '../data/genres';
 	import type { MonthData } from '../data/types';
@@ -122,16 +123,16 @@
 		<span class="active-month-name">{months[activeMonth]?.label ?? 'January'}</span>
 		{#if months[activeMonth]?.source === 'mixed'}
 			<span class="source-badge" aria-label="Mixed music sources">
-				<img src="/images/spotify-logo.png" alt="Spotify" />
+				<img src={asset('images/spotify-logo.png')} alt="Spotify" />
 				<span>{Math.round((1 - (months[activeMonth]?.appleShare ?? 0)) * 100)}%</span>
-				<img src="/images/apple-logo.png" alt="Apple Music" />
+				<img src={asset('images/apple-logo.png')} alt="Apple Music" />
 				<span>{Math.round((months[activeMonth]?.appleShare ?? 0) * 100)}%</span>
 			</span>
 		{:else}
 			{@const activeSource = months[activeMonth]?.source === 'apple' ? 'apple' : 'spotify'}
 			<span class="source-badge">
 				<img
-					src={activeSource === 'apple' ? '/images/apple-logo.png' : '/images/spotify-logo.png'}
+					src={asset(`images/${activeSource === 'apple' ? 'apple-logo.png' : 'spotify-logo.png'}`)}
 					alt={activeSource === 'apple' ? 'Apple Music' : 'Spotify'}
 				/>
 				<span>{activeSource === 'apple' ? 'Apple Music' : 'Spotify'}</span>

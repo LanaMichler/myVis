@@ -85,6 +85,7 @@
 </script>
 
 <script lang="ts">
+	import { asset } from '$app/paths';
 	import { scaleSqrt } from 'd3-scale';
 	import { untrack } from 'svelte';
 	import type { GenreStat, MonthData } from '../data/types';
@@ -414,7 +415,7 @@
 
 		<image
 			class="hearing-icon"
-			href="/images/hearing.png"
+			href={asset('images/hearing.png')}
 			x={-earSize / 2}
 			y={EAR_OFFSET_Y - earSize / 2}
 			width={earSize}

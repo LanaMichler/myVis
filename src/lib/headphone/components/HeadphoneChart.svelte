@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { asset } from '$app/paths';
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import { scaleLinear } from 'd3-scale';
 	import { LOCALE, type HeadphoneMonth } from '../aggregateHeadphone';
@@ -296,7 +297,7 @@
 
 			<image
 				class="headphones-icon"
-				href="/images/headphones.png"
+				href={asset('images/headphones.png')}
 				x="40"
 				y={(PLOT_TOP + BASELINE - 160) / 2}
 				width="160"

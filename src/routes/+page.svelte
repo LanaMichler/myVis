@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { asset } from '$app/paths';
 	import { onMount } from 'svelte';
 	import DetailPanel from '../lib/components/DetailPanel.svelte';
 	import RadialChart from '../lib/components/RadialChart.svelte';
@@ -26,6 +27,9 @@
 		message: 'This website is best experienced on Desktop devices.',
 		continue: 'continue anyway'
 	} as const;
+	const imagePath = (
+		filename: 'witch-symbol.png' | 'spotify-logo.png' | 'apple-logo.png' | 'hearingDamage.png'
+	) => asset(`images/${filename}`);
 	let activeMonth = $state(getFirstMonthWithData(yearData.months));
 	let mobileWelcomeDismissed = $state(false);
 	let playing = $state(false);
@@ -145,7 +149,7 @@
 
 			<img
 				class="witch-symbol"
-				src="/images/witch-symbol.png"
+				src={imagePath('witch-symbol.png')}
 				alt="White hand-drawn circular witch symbol"
 				width="455"
 				height="455"
@@ -156,8 +160,8 @@
 	<section class="music" id="the-music" aria-labelledby="music-title">
 		<div class="music-inner">
 			<div class="music-logos" aria-label="Spotify and Apple Music">
-				<img class="spotify-logo" src="/images/spotify-logo.png" alt="Spotify" />
-				<img class="apple-logo" src="/images/apple-logo.png" alt="Apple" />
+				<img class="spotify-logo" src={imagePath('spotify-logo.png')} alt="Spotify" />
+				<img class="apple-logo" src={imagePath('apple-logo.png')} alt="Apple" />
 			</div>
 
 			<div class="music-copy text-panel">
@@ -226,7 +230,7 @@
 			</div>
 			<img
 				class="hearing-damage"
-				src="/images/hearingDamage.png"
+				src={imagePath('hearingDamage.png')}
 				alt="Distressed white ear crossed by a pale pink diagonal line"
 				width="455"
 				height="455"

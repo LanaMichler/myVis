@@ -1,9 +1,16 @@
 <script lang="ts">
+	import { asset } from '$app/paths';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 </script>
+
+<div
+	class="page-background"
+	aria-hidden="true"
+	style={`--page-background: url("${asset('images/webpage-bg.jpg')}")`}
+></div>
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
@@ -40,7 +47,7 @@
 		isolation: isolate;
 	}
 
-	:global(body)::before {
+	.page-background {
 		position: fixed;
 		z-index: -1;
 		top: 50%;
@@ -48,11 +55,10 @@
 		width: 100vh;
 		height: 100vw;
 		transform: translate(-50%, -50%) rotate(90deg);
-		background-image: url('/images/webpage-bg.jpg');
+		background-image: var(--page-background);
 		background-position: center;
 		background-repeat: repeat;
 		background-size: 864px 576px;
-		content: '';
 		pointer-events: none;
 	}
 </style>
