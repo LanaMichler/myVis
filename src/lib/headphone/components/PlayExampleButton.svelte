@@ -9,7 +9,7 @@
 		loading: 'Loading audio…',
 		error: 'Could not load audio. Try again.',
 		guidance: 'For an immersive experience, Use Max Volume.',
-		safetyNote: 'Listen briefly; prolonged exposure will damage your yout Hearing.',
+		safetyNote: 'Listen briefly; prolonged exposure will damage your your Hearing.',
 		playingAnnouncement: 'Audio example playing.',
 		stoppedAnnouncement: 'Audio example stopped.',
 		loadingAnnouncement: 'Loading audio example.',
